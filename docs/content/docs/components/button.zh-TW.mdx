@@ -61,6 +61,15 @@ export function Example() {
 
 <ComponentPreview name="button-icons" />
 
+### 圖示大小
+
+Button 只會調整沒有 `size-*` class 的 `svg`：`sm` 與 `md` 為 16px，`lg` 為 18px（純圖示按鈕也一樣；轉圈圖示則是 16 / 18 / 20px）。想固定圖示的大小，例如必須維持清晰的 24px 像素網格圖示，就替圖示加上自己的 `size-*`。純圖示按鈕仍是正方形，並讓圖示置中。
+
+```tsx
+<Button icon={<PixelIcon className="size-6" />} aria-label="Settings" />
+<Button iconLeft={<PixelIcon className="size-6" />}>Settings</Button>
+```
+
 ### 純圖示
 
 `aria-label` 為必填，並會顯示成 tooltip；傳 `tooltip={false}` 可以關掉。
@@ -194,6 +203,32 @@ export function Example() {
 ## 主題
 
 把上方任一預覽切到 **Flat**，就能看到 `themes/flat.css` 的效果：陰影 token 歸零、`--lift` 設為 `0px`、`--hover-strength` 設為 `1`，`--radius-control` 也更小。
+
+### 滑鼠移入與按下的 token
+
+這些 token 是公開的主題 API：在 `:root` 設定就能一次改變所有按鈕，且不會在沒有版本說明的情況下改名。`themes/flat.css` 是覆寫的參考範例。
+
+| Token                 | 作用                                                                     | 預設                           | Flat         |
+| --------------------- | ------------------------------------------------------------------------ | ------------------------------ | ------------ |
+| `--hover-strength`    | 有底色的 intent 套用多少比例的滑鼠移入底色變化，0 到 1，其餘由立體感負擔 | `0.5`                          | `1`          |
+| `--pressed-strength`  | `primary` 與 `dark` 按下時底色偏離靜止狀態的幅度（`1` = 15%）            | `1`                            | `1.5`        |
+| `--lift`              | 有底色的 intent 滑鼠移入時上浮的距離                                     | `0.5px`                        | `0px`        |
+| `--shadow-raised`     | 靜止時的斜面：兩層 inset                                                 | 上緣高光，深色時下緣加一道暗邊 | 透明的零陰影 |
+| `--shadow-pressed`    | 按下時的凹陷斜面：兩層 inset                                             | 上緣的深色 inset               | 透明的零陰影 |
+| `--shadow-lift`       | 靜止時的外層投影                                                         | `0 1px 2px`，很淡              | 透明的零陰影 |
+| `--shadow-lift-hover` | 滑鼠移入時的外層投影                                                     | `0 2px 4px`，很淡              | 透明的零陰影 |
+
+每個狀態的陰影是同一份清單（兩層 inset，再加一層外層），會逐層過渡。覆寫陰影時，請保持層數以及 inset / 外層的種類不變，並使用透明的零陰影（`inset 0 0 0 0 transparent`、`0 0 0 0 transparent`），不要用 `none`，否則狀態切換會直接跳變而沒有動畫。
+
+```css
+:root {
+  --lift: 0px;
+  --hover-strength: 1;
+  --shadow-raised: inset 0 0 0 0 transparent, inset 0 0 0 0 transparent;
+  --shadow-lift: 0 0 0 0 transparent;
+  --shadow-lift-hover: 0 0 0 0 transparent;
+}
+```
 
 <TokenList
   tokens={[

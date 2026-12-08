@@ -1,0 +1,246 @@
+---
+title: 切換按鈕組 ToggleGroup
+description: 一排相連的切換按鈕，用於檢視切換、預設值單選，或一組各自獨立的開關。
+---
+
+<ComponentPreview name="toggle-group-demo" />
+
+<WhenToUse
+  use={[
+    '立即生效的檢視切換，例如 List / Grid。',
+    '從幾個預設值中單選：`25 + 5`、`50 + 10`、`Custom`。',
+    '並排的獨立開關，用 `type="multiple"`：粗體、斜體、底線。',
+  ]}
+  alternatives={[
+    { name: 'Tabs', href: '/components/tabs', when: '選擇後要切換下方的內容面板。' },
+    {
+      name: 'RadioGroup',
+      href: '/components/radio-group',
+      when: '從清單中只選一項，並隨表單送出。',
+    },
+    { name: 'Switch', href: '/components/switch', when: '單一設定的開或關。' },
+  ]}
+/>
+
+## 安裝
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from '@weichenlin/swell-ui'
+```
+
+CSS 包含在 `styles.css` 裡，在 Tailwind 之後引入一次即可（見[安裝](/installation)）：
+
+```css
+@import 'tailwindcss';
+@import '@weichenlin/swell-ui/styles.css';
+```
+
+## 用法
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from '@weichenlin/swell-ui'
+
+export function Example() {
+  return (
+    <ToggleGroup type="single" aria-label="Layout" defaultValue="list">
+      <ToggleGroupItem value="list">List</ToggleGroupItem>
+      <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
+    </ToggleGroup>
+  )
+}
+```
+
+每個群組都需要 `aria-label` 或 `aria-labelledby`。`type` 為必填：`single` 最多按下一個，`multiple` 可按下任意個。不傳 `value` 時由群組自己保存狀態（用 `defaultValue` 給初始值）；傳入 `value` 與 `onValueChange` 則由你控制。
+
+## 範例
+
+### 尺寸
+
+高度與 Input、Select 相同：34、38 與 42px。
+
+<ComponentPreview name="toggle-group-sizes" />
+
+### 預設值，永遠選一個
+
+`required` 會讓再次按下已按下的項目沒有作用，所以值不會回到 `null`。
+
+<ComponentPreview name="toggle-group-presets" />
+
+### 多選
+
+`type="multiple"` 時值是 `string[]`，順序為項目被按下的順序。
+
+<ComponentPreview name="toggle-group-multiple" />
+
+### 圖示
+
+`iconLeft` 與 `iconRight` 放在標籤旁。只有 `icon` 的項目是正方形，並且需要 `aria-label`。
+
+<ComponentPreview name="toggle-group-icons" />
+
+### 停用
+
+可以在單一項目上設 `disabled`，也可以停用整個群組。方向鍵會跳過停用的項目。
+
+<ComponentPreview name="toggle-group-disabled" />
+
+### 垂直排列
+
+<ComponentPreview name="toggle-group-vertical" />
+
+## API
+
+`ToggleGroup` 會渲染 `<div role="group">`。這裡沒列出的 props，包含 `id`、`data-*` 與 `onKeyDown` 這類事件處理函式，都會傳給根元素 `<div>`，而不是項目；`ref` 與 `className` 也是。可用的 props 依 `type` 而定。
+
+### ToggleGroup 共用
+
+<AutoTypeTable
+  path="src/components/toggle-group/toggle-group.tsx"
+  name="ToggleGroupBaseProps"
+  keep={['className']}
+/>
+
+### type="single"
+
+<AutoTypeTable
+  path="src/components/toggle-group/toggle-group.tsx"
+  name="ToggleGroupSingleProps"
+  keep={['aria-label', 'aria-labelledby']}
+/>
+
+### type="multiple"
+
+<AutoTypeTable
+  path="src/components/toggle-group/toggle-group.tsx"
+  name="ToggleGroupMultipleProps"
+  keep={['aria-label', 'aria-labelledby']}
+/>
+
+### ToggleGroupItem
+
+其他 `<button>` 屬性都會直接傳給項目，`type`、`role` 與 `aria-pressed` 除外。`className` 會套在項目上。
+
+<AutoTypeTable
+  path="src/components/toggle-group/toggle-group.tsx"
+  name="ToggleGroupItemBaseProps"
+  type="Pick<ToggleGroupItemProps, 'value' | 'iconLeft' | 'iconRight' | 'icon' | 'aria-label' | 'disabled' | 'className'>"
+/>
+
+`iconLeft` 與 `iconRight` 搭配文字標籤；`icon` 單獨使用，並搭配 `aria-label`。
+
+## 狀態
+
+<StatesTable
+  rows={[
+    {
+      state: '按下',
+      attribute: 'aria-pressed="true"',
+      notes: '改用 `--color-fg` 填色、`--color-bg` 文字，不只靠顏色差異就能辨識。',
+    },
+    {
+      state: '滑鼠移入',
+      attribute: ':hover',
+      notes: '未按下的項目會變成較淡的填色與 `--color-input-border-hover`。停用時不會。',
+    },
+    {
+      state: '聚焦',
+      attribute: ':focus-visible',
+      notes: '2px 的 `--color-focus` 外框，間距 2px，並浮到相鄰項目之上。',
+    },
+    {
+      state: '停用的項目',
+      attribute: 'disabled',
+      notes: '原生 `disabled`；變暗到 50%，方向鍵會跳過。',
+    },
+    {
+      state: '停用的群組',
+      attribute: 'aria-disabled="true"',
+      notes: '設在根元素上，並帶 `data-disabled`；每個項目都會是 `disabled`。',
+    },
+    {
+      state: '方向',
+      attribute: 'data-orientation',
+      notes: '在根元素上，值為 `horizontal` 或 `vertical`。',
+    },
+    {
+      state: '根元素',
+      attribute: 'data-slot="toggle-group"',
+      notes: '在群組的 `<div>` 上，方便從父層設定樣式。',
+    },
+    {
+      state: '項目',
+      attribute: 'data-slot="toggle-group-item"',
+      notes: '在每個 `<button>` 上，同時帶有 `data-value`。',
+    },
+  ]}
+/>
+
+狀態樣式都包在 `:where()` 裡，所以 `className` 裡的 `hover:`、`aria-pressed:` 或其他 utility 都能直接覆寫。
+
+## 鍵盤操作
+
+<KeyboardTable
+  rows={[
+    {
+      keys: ['Tab', 'Shift+Tab'],
+      action: '從群組的 Tab 停靠點進入（最後聚焦的項目，否則是按下的項目，再否則是第一個）或離開。',
+    },
+    { keys: ['Space', 'Enter'], action: '按下或放開聚焦中的項目。' },
+    {
+      keys: ['ArrowRight', 'ArrowLeft'],
+      action: '焦點移到下一個或上一個項目，到頭會循環。RTL 時方向鏡像。僅限水平排列。',
+    },
+    {
+      keys: ['ArrowDown', 'ArrowUp'],
+      action: '焦點移到下一個或上一個項目，到頭會循環。僅限垂直排列。',
+    },
+    { keys: ['Home', 'End'], action: '焦點移到第一個或最後一個可用的項目。' },
+  ]}
+/>
+
+方向鍵只移動焦點，不會按下項目。
+
+## 無障礙
+
+- 根元素是 `role="group"`，必須用 `aria-label` 或 `aria-labelledby` 命名；型別上也要求二擇一。
+- 項目是原生 `<button type="button">` 並帶 `aria-pressed`，螢幕閱讀器會讀成切換按鈕。它們不會送出表單。
+- 使用 roving tabindex：整個群組只有一個 Tab 停靠點，項目再多也不會增加 Tab 次數。
+- 停用的項目使用原生 `disabled`，方向鍵會跳過。
+- 標籤旁的圖示是 `aria-hidden`；只有圖示的項目由必填的 `aria-label` 命名。
+- 按下的狀態是填滿的項目，不只是顏色變化。在強制色彩模式下會變成 `Highlight` / `HighlightText`，停用則用 `GrayText`。
+
+## 主題
+
+Flat（`themes/flat.css`）對它沒有影響：群組本身沒有陰影。
+
+<TokenList
+  tokens={[
+    { name: '--color-input-bg', description: '未按下項目的填色。' },
+    { name: '--color-input-border', description: '項目的邊框。' },
+    { name: '--color-input-border-hover', description: '滑鼠移入時，未按下項目的邊框。' },
+    { name: '--color-fg', description: '按下項目的填色與邊框。' },
+    { name: '--color-bg', description: '按下項目的文字。' },
+    { name: '--color-surface-muted', description: '滑鼠移入時，未按下項目的填色。' },
+    { name: '--color-fg', description: '未按下項目的文字。' },
+    { name: '--color-focus', description: '聚焦外框。' },
+    { name: '--radius-control', description: '群組外側的圓角。' },
+    {
+      name: '--spacing-control-sm',
+      description: '`sm` 的項目高度；`md` 與 `lg` 使用後面兩個。',
+    },
+  ]}
+/>
+
+## 相關元件
+
+<Related
+  items={[
+    { title: 'Tabs', href: '/components/tabs', description: '切換內容面板。' },
+    {
+      title: 'RadioGroup',
+      href: '/components/radio-group',
+      description: '只選一項，並隨表單送出。',
+    },
+    { title: 'Switch', href: '/components/switch', description: '單一設定的開或關。' },
+  ]}
+/>

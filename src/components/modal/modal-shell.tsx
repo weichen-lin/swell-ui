@@ -50,6 +50,9 @@ type ModalContextValue = {
   /** Header parts announce themselves, so aria-* never points at an id that isn't rendered. */
   setHasTitle: (present: boolean) => void
   setHasDescription: (present: boolean) => void
+  /** Whether a footer is rendered; the body pads its own bottom edge when there is none. */
+  hasFooter: boolean
+  setHasFooter: (present: boolean) => void
   requestClose: (reason: ModalCloseReason) => void
 }
 
@@ -78,6 +81,24 @@ export function useAnnounceHeading(
     setHasDescription(true)
     return () => setHasDescription(false)
   }, [hasDescription, setHasDescription])
+}
+
+/*
+ * Footer presence, so the body can pad the panel's bottom edge when nothing comes after it. Both
+ * hooks tolerate a missing provider: body and footer rendered outside a modal keep their old look.
+ */
+export function useAnnounceFooter() {
+  const setHasFooter = useContext(ModalContext)?.setHasFooter
+  useLayoutEffect(() => {
+    if (!setHasFooter) return
+    setHasFooter(true)
+    return () => setHasFooter(false)
+  }, [setHasFooter])
+}
+
+/** True when a footer follows the body, or when there is no modal to ask. */
+export function useHasFooter(): boolean {
+  return useContext(ModalContext)?.hasFooter ?? true
 }
 
 /*
@@ -157,6 +178,7 @@ export function ModalShell({
   const descriptionId = useId()
   const [hasTitle, setHasTitle] = useState(false)
   const [hasDescription, setHasDescription] = useState(false)
+  const [hasFooter, setHasFooter] = useState(false)
 
   // Content stays mounted from open until the exit animation has finished and the dialog closed,
   // and unmounts after, so each opening starts from fresh state (inputs, pending flags)
@@ -288,6 +310,8 @@ export function ModalShell({
         dismissible,
         setHasTitle,
         setHasDescription,
+        hasFooter,
+        setHasFooter,
         requestClose,
       }}
     >

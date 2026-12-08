@@ -222,6 +222,7 @@ The component adds no key handling: these are the browser's own, and small detai
 - The empty "nothing chosen" option is hidden and disabled, so it is never offered in the list, and a `required` select fails validation until a real option is chosen.
 - Option icons, `start` and the chevron are `aria-hidden`. Icons add no text, so the accessible name and typeahead use `label` only.
 - `form.reset()` restores the initial option, and the trigger icon follows.
+- Options carry explicit theme colors (`bg-popover-bg text-fg`), so the native option popup follows dark mode, Firefox included, with no extra classes.
 - The styled picker applies to fine pointers only; on touch the OS picker is kept, the text grows to 16px and the hit area to at least 44px.
 - In forced colors mode, the disabled border is `GrayText` and focus is drawn as an outline.
 - The picker fades in with a short transition that is skipped under `prefers-reduced-motion: reduce`.

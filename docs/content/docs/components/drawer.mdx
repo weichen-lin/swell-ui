@@ -93,13 +93,37 @@ Own props only; every other `<dialog>` attribute passes through to the element.
 
 `DrawerCloseReason` is `'escape' | 'backdrop' | 'close-button' | 'programmatic'`. The drawer never sends `programmatic` itself: use it when you route your own closes through the same handler.
 
+#### Styling the panel
+
+The `<dialog>` is a transparent shell pinned to one edge; the panel inside it (`data-slot="drawer-panel"`) draws the surface: background, border, radius, shadow and the height the body scrolls within. `panelClassName` goes to the panel; `className` and every other prop go to the `<dialog>`.
+
+To style the panel from the drawer's own state, name a group on `className` and read it in `panelClassName`:
+
+```tsx
+<Drawer
+  className="group/filters"
+  data-compact={compact || undefined}
+  panelClassName="group-data-compact/filters:bg-surface"
+  open={open}
+  onOpenChange={setOpen}
+>
+  ...
+</Drawer>
+```
+
 ### DrawerHeader
 
 <AutoTypeTable path="src/components/drawer/drawer.tsx" name="DrawerHeaderProps" />
 
+`leading` renders before the title on the header's first line, outside the heading, so it is not part of the drawer's accessible name; typically a ghost `size="sm"` back button when the drawer steps into a detail view (see the [Dialog example](/components/dialog)). It is wrapped in `data-slot="drawer-header-leading"`.
+
 ### DrawerBody and DrawerFooter
 
 Plain `div` wrappers. `DrawerBody` fills the space between header and footer and scrolls on its own, so they stay put. `DrawerFooter` right-aligns actions.
+
+- **Body padding:** without a `DrawerFooter`, the body pads its bottom edge (`pb-6`) so the last line and button shadows are not clipped. Override it with `className`.
+- **Body text:** `DrawerBody` defaults to `text-sm`. Pass `className="text-base"` for larger text; `className` always wins over the component's styles.
+- **Footer alignment:** right-aligned by default (`justify-end`). There is no prop: pass `className="justify-start"` or `className="justify-between"`.
 
 ### DrawerClose
 

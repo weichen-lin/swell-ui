@@ -1,0 +1,184 @@
+---
+title: Pagination
+description: Moves between pages of a long list, with numbered pages or a page input.
+---
+
+<ComponentPreview name="pagination-demo" />
+
+<WhenToUse
+  use={[
+    'Page through a table or list whose items come from the server in chunks.',
+    'Show where the user is and how many items there are, with `total`.',
+    '`compact` for narrow spaces or hundreds of pages; `showJump` to also let people type a page.',
+  ]}
+  alternatives={[
+    {
+      name: 'Tabs',
+      href: '/components/tabs',
+      when: 'a few named sections, not numbered pages.',
+    },
+    {
+      name: 'Button',
+      href: '/components/button',
+      when: 'a single "Load more" action instead of pages.',
+    },
+  ]}
+/>
+
+## Installation
+
+```tsx
+import { Pagination } from '@weichenlin/swell-ui'
+```
+
+The CSS is in `styles.css`; import it once after Tailwind (see [Installation](/installation)):
+
+```css
+@import 'tailwindcss';
+@import '@weichenlin/swell-ui/styles.css';
+```
+
+## Usage
+
+```tsx
+import { Pagination } from '@weichenlin/swell-ui'
+import { useState } from 'react'
+
+export function Example() {
+  const [page, setPage] = useState(1)
+  return <Pagination page={page} pages={20} onPageChange={setPage} total={398} />
+}
+```
+
+`page` is 1-based and controlled: update it from `onPageChange`, which only receives pages inside
+`1..pages`. A `page` or `pages` outside the range is clamped for display.
+
+## Examples
+
+### Compact
+
+Previous, a page input with "of N", next. The input jumps on Enter or blur, clamps to `1..pages`, and reverts text that is not a number.
+
+<ComponentPreview name="pagination-compact" />
+
+### With a page input
+
+Adds the input after the numbered buttons. The numbered buttons always take the same number of slots (first, last, the current page and one neighbour on each side), so the control keeps its width while paging.
+
+<ComponentPreview name="pagination-jump" />
+
+### Sizes
+
+`sm` and `md` match Button and Input heights.
+
+<ComponentPreview name="pagination-sizes" />
+
+### Links
+
+With `getPageHref`, each control is a real `<a href>`. A plain click pages in place through `onPageChange`; Cmd/Ctrl-click and middle-click open the link as usual.
+
+<ComponentPreview name="pagination-links" />
+
+### Translated
+
+`labels` and `formatTotal` replace every English string.
+
+<ComponentPreview name="pagination-labels" />
+
+### Disabled
+
+<ComponentPreview name="pagination-disabled" />
+
+## API
+
+Also accepts `<nav>` props, which go on the root.
+
+<AutoTypeTable path="src/components/pagination/pagination.tsx" name="PaginationProps" />
+
+### labels
+
+<AutoTypeTable path="src/components/pagination/pagination.tsx" name="PaginationLabels" />
+
+## States
+
+<StatesTable
+  rows={[
+    {
+      state: 'Current page',
+      attribute: 'aria-current="page"',
+      notes: 'On the numbered button (or link) for `page`; it uses the primary intent.',
+    },
+    {
+      state: 'Disabled',
+      attribute: 'aria-disabled="true"',
+      notes:
+        'Previous on the first page, next on the last, and every control with `disabled`. They stay focusable; the input gets `disabled`.',
+    },
+    {
+      state: 'Gap',
+      attribute: 'data-slot="pagination-ellipsis"',
+      notes: 'An `aria-hidden` ellipsis where pages are left out.',
+    },
+    {
+      state: 'Slots',
+      attribute: 'data-slot',
+      notes:
+        '`pagination` (the `<nav>`), `pagination-total`, `pagination-controls`, `pagination-jump`, `pagination-ellipsis`.',
+    },
+  ]}
+/>
+
+## Keyboard
+
+<KeyboardTable
+  rows={[
+    { keys: ['Tab', 'Shift+Tab'], action: 'Moves between the buttons (or links) and the input.' },
+    { keys: ['Enter', 'Space'], action: 'Activates the focused button; Enter follows a link.' },
+    { keys: 'Enter', action: 'In the input: jumps to the typed page.' },
+    { keys: 'Escape', action: 'In the input: drops the typed text and shows the current page.' },
+  ]}
+/>
+
+## Accessibility
+
+- The root is a `<nav>` named "Pagination"; change it with `aria-label` or `labels.nav`.
+- Previous and next are icon buttons named "Previous page" and "Next page"; numbered buttons are named "Page N". Change all of them with `labels`.
+- The current page has `aria-current="page"`.
+- The page input is named "Page" and uses `inputMode="numeric"`, not `type="number"`, so there are no spinners and the mouse wheel does not change it.
+- Leaving the field also jumps, so the typed page is never silently lost.
+- Disabled controls use `aria-disabled`, so keyboard focus is not lost when you reach the first or last page.
+
+## Theming
+
+`flat.css` only changes what Button and Input already change (depth and radius).
+
+<TokenList
+  tokens={[
+    { name: '--color-primary', description: 'Fill of the current page.' },
+    { name: '--color-fg-muted', description: 'Total, ellipsis and "of N" text.' },
+    { name: '--radius-control', description: 'Corners of the buttons and the input.' },
+    { name: '--color-focus', description: 'Focus outline.' },
+  ]}
+/>
+
+## Related
+
+<Related
+  items={[
+    {
+      title: 'Button',
+      href: '/components/button',
+      description: 'The buttons Pagination is built from.',
+    },
+    {
+      title: 'Input',
+      href: '/components/input',
+      description: 'The field used for the page input.',
+    },
+    {
+      title: 'Tabs',
+      href: '/components/tabs',
+      description: 'Switch between a few named sections.',
+    },
+  ]}
+/>

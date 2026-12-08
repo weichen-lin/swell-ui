@@ -1,0 +1,258 @@
+---
+title: ToggleGroup
+description: A row of connected toggle buttons for a view switch, a preset choice or a set of independent flags.
+---
+
+<ComponentPreview name="toggle-group-demo" />
+
+<WhenToUse
+  use={[
+    'A view switch such as List / Grid that takes effect at once.',
+    'A short single choice shown as presets: `25 + 5`, `50 + 10`, `Custom`.',
+    'Independent on/off flags side by side, with `type="multiple"`: bold, italic, underline.',
+  ]}
+  alternatives={[
+    {
+      name: 'Tabs',
+      href: '/components/tabs',
+      when: 'the choice switches a panel of content below it.',
+    },
+    {
+      name: 'RadioGroup',
+      href: '/components/radio-group',
+      when: 'one option from a list that is submitted with a form.',
+    },
+    {
+      name: 'Switch',
+      href: '/components/switch',
+      when: 'a single setting that is either on or off.',
+    },
+  ]}
+/>
+
+## Installation
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from '@weichenlin/swell-ui'
+```
+
+The CSS comes with `styles.css`, imported once after Tailwind (see [Installation](/installation)):
+
+```css
+@import 'tailwindcss';
+@import '@weichenlin/swell-ui/styles.css';
+```
+
+## Usage
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from '@weichenlin/swell-ui'
+
+export function Example() {
+  return (
+    <ToggleGroup type="single" aria-label="Layout" defaultValue="list">
+      <ToggleGroupItem value="list">List</ToggleGroupItem>
+      <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
+    </ToggleGroup>
+  )
+}
+```
+
+Every group needs an `aria-label` or `aria-labelledby`. `type` is required: `single` presses at most one item, `multiple` any number. Leave `value` out to let the group keep its own state (seed it with `defaultValue`), or pass `value` and `onValueChange` to control it.
+
+## Examples
+
+### Sizes
+
+Heights match Input and Select: 34, 38 and 42px.
+
+<ComponentPreview name="toggle-group-sizes" />
+
+### Presets, always one chosen
+
+`required` makes pressing the pressed item do nothing, so the value never goes back to `null`.
+
+<ComponentPreview name="toggle-group-presets" />
+
+### Multiple
+
+With `type="multiple"` the value is a `string[]`, in the order the items were pressed.
+
+<ComponentPreview name="toggle-group-multiple" />
+
+### Icons
+
+`iconLeft` and `iconRight` sit beside the label. An item with only an `icon` is square and needs an `aria-label`.
+
+<ComponentPreview name="toggle-group-icons" />
+
+### Disabled
+
+Disable one item with `disabled` on it, or the whole group. Arrow keys skip disabled items.
+
+<ComponentPreview name="toggle-group-disabled" />
+
+### Vertical
+
+<ComponentPreview name="toggle-group-vertical" />
+
+## API
+
+`ToggleGroup` renders a `<div role="group">`. Props that are not listed here, `id`, `data-*` and event handlers such as `onKeyDown` included, go to that root `<div>`, not to the items; `ref` and `className` do too. The props depend on `type`.
+
+### ToggleGroup, shared
+
+<AutoTypeTable
+  path="src/components/toggle-group/toggle-group.tsx"
+  name="ToggleGroupBaseProps"
+  keep={['className']}
+/>
+
+### type="single"
+
+<AutoTypeTable
+  path="src/components/toggle-group/toggle-group.tsx"
+  name="ToggleGroupSingleProps"
+  keep={['aria-label', 'aria-labelledby']}
+/>
+
+### type="multiple"
+
+<AutoTypeTable
+  path="src/components/toggle-group/toggle-group.tsx"
+  name="ToggleGroupMultipleProps"
+  keep={['aria-label', 'aria-labelledby']}
+/>
+
+### ToggleGroupItem
+
+Other `<button>` attributes pass through to the item, except `type`, `role` and `aria-pressed`. `className` goes to the item.
+
+<AutoTypeTable
+  path="src/components/toggle-group/toggle-group.tsx"
+  name="ToggleGroupItemBaseProps"
+  type="Pick<ToggleGroupItemProps, 'value' | 'iconLeft' | 'iconRight' | 'icon' | 'aria-label' | 'disabled' | 'className'>"
+/>
+
+`iconLeft` and `iconRight` go with a text label; `icon` goes alone, together with `aria-label`.
+
+## States
+
+<StatesTable
+  rows={[
+    {
+      state: 'Pressed',
+      attribute: 'aria-pressed="true"',
+      notes:
+        'Swaps to `--color-fg` fill with `--color-bg` text, so it reads without relying on color alone.',
+    },
+    {
+      state: 'Hover',
+      attribute: ':hover',
+      notes:
+        'An unpressed item gets a muted fill and `--color-input-border-hover`. Not while disabled.',
+    },
+    {
+      state: 'Focus',
+      attribute: ':focus-visible',
+      notes: '2px `--color-focus` outline, 2px out, raised above the neighbours.',
+    },
+    {
+      state: 'Disabled item',
+      attribute: 'disabled',
+      notes: 'Native `disabled`; dims to 50% and is skipped by arrow keys.',
+    },
+    {
+      state: 'Disabled group',
+      attribute: 'aria-disabled="true"',
+      notes: 'On the root, with `data-disabled`; every item gets `disabled`.',
+    },
+    {
+      state: 'Orientation',
+      attribute: 'data-orientation',
+      notes: '`horizontal` or `vertical`, on the root.',
+    },
+    {
+      state: 'Root',
+      attribute: 'data-slot="toggle-group"',
+      notes: 'On the group `<div>`, for styling from a parent.',
+    },
+    {
+      state: 'Item',
+      attribute: 'data-slot="toggle-group-item"',
+      notes: 'On each `<button>`, which also carries `data-value`.',
+    },
+  ]}
+/>
+
+State styles are wrapped in `:where()`, so a `hover:`, `aria-pressed:` or any other utility in `className` overrides them.
+
+## Keyboard
+
+<KeyboardTable
+  rows={[
+    {
+      keys: ['Tab', 'Shift+Tab'],
+      action:
+        'Enters the group on its Tab stop (the last focused item, else the pressed one, else the first) and leaves it.',
+    },
+    { keys: ['Space', 'Enter'], action: 'Presses or releases the focused item.' },
+    {
+      keys: ['ArrowRight', 'ArrowLeft'],
+      action:
+        'Moves focus to the next or previous item and wraps. Mirrored in RTL. Horizontal only.',
+    },
+    {
+      keys: ['ArrowDown', 'ArrowUp'],
+      action: 'Moves focus to the next or previous item and wraps. Vertical only.',
+    },
+    { keys: ['Home', 'End'], action: 'Moves focus to the first or last enabled item.' },
+  ]}
+/>
+
+Arrow keys move focus only; they never press.
+
+## Accessibility
+
+- The root is `role="group"` and must be named with `aria-label` or `aria-labelledby`; the types require one.
+- Items are native `<button type="button">` elements with `aria-pressed`, so a screen reader announces them as toggle buttons. They never submit a form.
+- Roving tabindex: one Tab stop for the whole group, so a long group does not add a tab stop per item.
+- Disabled items use native `disabled` and are skipped by arrow keys.
+- Icons next to a label are `aria-hidden`; an icon-only item is named by its required `aria-label`.
+- The pressed state is a filled item, not just a color shift. In forced colors mode it becomes `Highlight` / `HighlightText`, and disabled uses `GrayText`.
+
+## Theming
+
+Flat (`themes/flat.css`) changes nothing here: the group has no shadows.
+
+<TokenList
+  tokens={[
+    { name: '--color-input-bg', description: 'Unpressed item fill.' },
+    { name: '--color-input-border', description: 'Item border.' },
+    { name: '--color-input-border-hover', description: 'Unpressed item border on hover.' },
+    { name: '--color-fg', description: 'Pressed item fill and border.' },
+    { name: '--color-bg', description: 'Pressed item text.' },
+    { name: '--color-surface-muted', description: 'Unpressed item fill on hover.' },
+    { name: '--color-fg', description: 'Unpressed item text.' },
+    { name: '--color-focus', description: 'Focus outline.' },
+    { name: '--radius-control', description: 'Outer corners of the group.' },
+    {
+      name: '--spacing-control-sm',
+      description: 'Item height for `sm`; `md` and `lg` use the next two.',
+    },
+  ]}
+/>
+
+## Related
+
+<Related
+  items={[
+    { title: 'Tabs', href: '/components/tabs', description: 'Switch a panel of content.' },
+    {
+      title: 'RadioGroup',
+      href: '/components/radio-group',
+      description: 'One option, submitted with a form.',
+    },
+    { title: 'Switch', href: '/components/switch', description: 'A single on/off setting.' },
+  ]}
+/>

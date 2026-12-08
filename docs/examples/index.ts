@@ -40,6 +40,7 @@ import ComboboxGroupsExample from './combobox-groups'
 import ComboboxSearchErrorExample from './combobox-search-error'
 import ComboboxStatesExample from './combobox-states'
 import DialogAlertExample from './dialog-alert'
+import DialogBackButtonExample from './dialog-back-button'
 import DialogDemoExample from './dialog-demo'
 import DialogDismissibleExample from './dialog-dismissible'
 import DialogSizesExample from './dialog-sizes'
@@ -65,6 +66,19 @@ import MeterDemoExample from './meter-demo'
 import MeterEmptyExample from './meter-empty'
 import MeterMixedExample from './meter-mixed'
 import MeterSliverExample from './meter-sliver'
+import NumberFieldControlledExample from './number-field-controlled'
+import NumberFieldDecimalExample from './number-field-decimal'
+import NumberFieldDemoExample from './number-field-demo'
+import NumberFieldSizesExample from './number-field-sizes'
+import NumberFieldStatesExample from './number-field-states'
+import NumberFieldStepperExample from './number-field-stepper'
+import PaginationCompactExample from './pagination-compact'
+import PaginationDemoExample from './pagination-demo'
+import PaginationDisabledExample from './pagination-disabled'
+import PaginationJumpExample from './pagination-jump'
+import PaginationLabelsExample from './pagination-labels'
+import PaginationLinksExample from './pagination-links'
+import PaginationSizesExample from './pagination-sizes'
 import RadioGroupCardExample from './radio-group-card'
 import RadioGroupControlledExample from './radio-group-controlled'
 import RadioGroupDemoExample from './radio-group-demo'
@@ -109,6 +123,13 @@ import ToastDemoExample from './toast-demo'
 import ToastPromiseExample from './toast-promise'
 import ToastTypesExample from './toast-types'
 import ToastUpdateExample from './toast-update'
+import ToggleGroupDemoExample from './toggle-group-demo'
+import ToggleGroupDisabledExample from './toggle-group-disabled'
+import ToggleGroupIconsExample from './toggle-group-icons'
+import ToggleGroupMultipleExample from './toggle-group-multiple'
+import ToggleGroupPresetsExample from './toggle-group-presets'
+import ToggleGroupSizesExample from './toggle-group-sizes'
+import ToggleGroupVerticalExample from './toggle-group-vertical'
 import TooltipBadgeExample from './tooltip-badge'
 import TooltipDemoExample from './tooltip-demo'
 import TooltipDisabledExample from './tooltip-disabled'
@@ -155,6 +176,7 @@ export const examples = {
   'combobox-search-error': ComboboxSearchErrorExample,
   'combobox-states': ComboboxStatesExample,
   'dialog-alert': DialogAlertExample,
+  'dialog-back-button': DialogBackButtonExample,
   'dialog-demo': DialogDemoExample,
   'dialog-dismissible': DialogDismissibleExample,
   'dialog-sizes': DialogSizesExample,
@@ -180,6 +202,19 @@ export const examples = {
   'meter-empty': MeterEmptyExample,
   'meter-mixed': MeterMixedExample,
   'meter-sliver': MeterSliverExample,
+  'number-field-controlled': NumberFieldControlledExample,
+  'number-field-decimal': NumberFieldDecimalExample,
+  'number-field-demo': NumberFieldDemoExample,
+  'number-field-sizes': NumberFieldSizesExample,
+  'number-field-states': NumberFieldStatesExample,
+  'number-field-stepper': NumberFieldStepperExample,
+  'pagination-compact': PaginationCompactExample,
+  'pagination-demo': PaginationDemoExample,
+  'pagination-disabled': PaginationDisabledExample,
+  'pagination-jump': PaginationJumpExample,
+  'pagination-labels': PaginationLabelsExample,
+  'pagination-links': PaginationLinksExample,
+  'pagination-sizes': PaginationSizesExample,
   'radio-group-card': RadioGroupCardExample,
   'radio-group-controlled': RadioGroupControlledExample,
   'radio-group-demo': RadioGroupDemoExample,
@@ -224,6 +259,13 @@ export const examples = {
   'toast-promise': ToastPromiseExample,
   'toast-types': ToastTypesExample,
   'toast-update': ToastUpdateExample,
+  'toggle-group-demo': ToggleGroupDemoExample,
+  'toggle-group-disabled': ToggleGroupDisabledExample,
+  'toggle-group-icons': ToggleGroupIconsExample,
+  'toggle-group-multiple': ToggleGroupMultipleExample,
+  'toggle-group-presets': ToggleGroupPresetsExample,
+  'toggle-group-sizes': ToggleGroupSizesExample,
+  'toggle-group-vertical': ToggleGroupVerticalExample,
   'tooltip-badge': TooltipBadgeExample,
   'tooltip-demo': TooltipDemoExample,
   'tooltip-disabled': TooltipDisabledExample,

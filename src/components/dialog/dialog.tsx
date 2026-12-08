@@ -6,7 +6,9 @@ import { Button } from '../button'
 import {
   type ModalCloseReason,
   ModalShell,
+  useAnnounceFooter,
   useAnnounceHeading,
+  useHasFooter,
   useModalContext,
 } from '../modal/modal-shell'
 
@@ -39,6 +41,13 @@ export type DialogProps = Omit<ComponentProps<'dialog'>, 'open'> & {
    * @defaultValue true
    */
   dismissible?: boolean
+  /**
+   * Classes for the inner panel (`data-slot="dialog-panel"`), which draws the surface: background,
+   * border, radius, shadow, and the height the body scrolls within. `className` stays on the
+   * outer `<dialog>`, which gets the rest of the props too. To style the panel from the dialog's
+   * own state, put a named group on `className` (`group/x`) and read it here (`group-data-x/x:`).
+   */
+  panelClassName?: string
 }
 
 function useDialogContext(part: string) {
@@ -110,7 +119,13 @@ function bounceKeyframes(): Keyframe[] {
  * Modal dialog on the native `<dialog>` + showModal() (behavior in ModalShell). Controlled: `open`
  * drives it and every close request goes through `onOpenChange`.
  */
-export function Dialog({ size = 'md', className, children, ...props }: DialogProps) {
+export function Dialog({
+  size = 'md',
+  className,
+  panelClassName,
+  children,
+  ...props
+}: DialogProps) {
   return (
     <ModalShell
       {...props}
@@ -134,6 +149,7 @@ export function Dialog({ size = 'md', className, children, ...props }: DialogPro
           // Forced colors drops the shadow; the border then carries the edge
           'forced-colors:border-[CanvasText]',
           'max-sm:rounded-b-none max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)]',
+          panelClassName,
         )}
       >
         {children}
@@ -154,6 +170,11 @@ export type DialogHeaderProps = Omit<ComponentProps<'div'>, 'title'> & {
   closeButton?: boolean
   /** Icon of the close button, sized to the button's icon size. Defaults to an X. */
   closeIcon?: ReactNode
+  /**
+   * Content before the title on its first line, outside the heading, so it is not part of the
+   * dialog's name: typically a ghost `size="sm"` back button when the dialog steps into a detail view.
+   */
+  leading?: ReactNode
 }
 
 export function DialogHeader({
@@ -161,6 +182,7 @@ export function DialogHeader({
   description,
   closeButton,
   closeIcon,
+  leading,
   className,
   ...props
 }: DialogHeaderProps) {
@@ -175,6 +197,15 @@ export function DialogHeader({
       data-slot="dialog-header"
       className={cn('flex shrink-0 items-start gap-4 px-6 pt-6 pb-4', className)}
     >
+      {leading != null && leading !== false && (
+        // Same optical alignment as the close button, mirrored; -me-2 tightens the gap to the title
+        <div
+          data-slot="dialog-header-leading"
+          className="-ms-2 -me-2 -mt-1 flex shrink-0 items-center"
+        >
+          {leading}
+        </div>
+      )}
       <div className="min-w-0 flex-1">
         <h2 id={context.titleId} className="m-0 text-xl/tight font-medium text-fg">
           {title}
@@ -205,6 +236,7 @@ export function DialogHeader({
 
 /** Scrolls when the content is taller than the space left between header and footer. */
 export function DialogBody({ className, ...props }: ComponentProps<'div'>) {
+  const hasFooter = useHasFooter()
   return (
     <div
       {...props}
@@ -213,6 +245,9 @@ export function DialogBody({ className, ...props }: ComponentProps<'div'>) {
         // min-h-0 lets the flex column shrink it below its content; the 4px block padding keeps
         // field focus halos from being clipped by the scroll edge
         'min-h-0 overflow-y-auto overscroll-contain px-6 py-1 text-sm text-fg',
+        // With no footer the body ends the panel: pad its last line off the edge, and keep the
+        // shadows of buttons placed there clear of the scroll clip
+        !hasFooter && 'pb-6',
         className,
       )}
     />
@@ -221,6 +256,7 @@ export function DialogBody({ className, ...props }: ComponentProps<'div'>) {
 
 /** Actions, right-aligned: Cancel first, the primary action last (rightmost). */
 export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
+  useAnnounceFooter()
   return (
     <div
       {...props}

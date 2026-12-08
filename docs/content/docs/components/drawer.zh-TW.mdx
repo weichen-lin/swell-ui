@@ -93,13 +93,37 @@ export function Example() {
 
 `DrawerCloseReason` 為 `'escape' | 'backdrop' | 'close-button' | 'programmatic'`。抽屜自己不會送出 `programmatic`：當你要把自己的關閉動作也交給同一個 handler 處理時，才使用它。
 
+#### 設定面板樣式
+
+`<dialog>` 是固定在某一側邊緣的透明外殼；裡面的面板（`data-slot="drawer-panel"`）才負責畫出表面：底色、邊框、圓角、陰影，以及內容捲動所依據的高度。`panelClassName` 會套用在面板上；`className` 與其他所有 props 都傳給 `<dialog>`。
+
+想依抽屜自己的狀態設定面板樣式，在 `className` 上取一個具名 group，再到 `panelClassName` 讀取：
+
+```tsx
+<Drawer
+  className="group/filters"
+  data-compact={compact || undefined}
+  panelClassName="group-data-compact/filters:bg-surface"
+  open={open}
+  onOpenChange={setOpen}
+>
+  ...
+</Drawer>
+```
+
 ### DrawerHeader
 
 <AutoTypeTable path="src/components/drawer/drawer.tsx" name="DrawerHeaderProps" />
 
+`leading` 會顯示在標題列第一行、標題之前，並且在標題（heading）之外，所以不會算進抽屜的無障礙名稱；常見用法是抽屜進入詳細內容時放一顆 ghost、`size="sm"` 的返回按鈕（見 [Dialog 範例](/components/dialog)）。它外面包了一層 `data-slot="drawer-header-leading"`。
+
 ### DrawerBody 與 DrawerFooter
 
 都是單純的 `div` 包裝。`DrawerBody` 會填滿標題與頁尾之間的空間並自己捲動，標題與頁尾固定不動。`DrawerFooter` 讓動作靠右排列。
+
+- **Body 內距：** 沒有 `DrawerFooter` 時，body 會替下緣加上 `pb-6`，避免最後一行與按鈕陰影被裁掉。想改的話用 `className` 覆寫。
+- **Body 文字：** `DrawerBody` 預設是 `text-sm`。想要較大的文字，傳 `className="text-base"`；`className` 永遠優先於元件本身的樣式。
+- **頁尾對齊：** 預設靠右（`justify-end`），沒有對應的 prop：傳 `className="justify-start"` 或 `className="justify-between"` 即可改變。
 
 ### DrawerClose
 

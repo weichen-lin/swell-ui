@@ -479,3 +479,22 @@
   width: auto;
   max-width: max-content;
 }
+
+/*
+ * swell's keyboard focus outline, for controls built in the app: 2px of --color-focus on
+ * :focus-visible, 2px outside the edge. focus-ring-inset draws it inside the edge instead, for
+ * controls flush against a container or each other, where an outer ring would be clipped or overlap.
+ */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+@utility focus-ring-inset {
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+}

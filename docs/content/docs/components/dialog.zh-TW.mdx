@@ -88,6 +88,12 @@ export function Example() {
 
 <ComponentPreview name="dialog-dismissible" />
 
+### 返回按鈕
+
+`leading` 會在標題前放一顆 ghost、`size="sm"` 的返回按鈕，適合在同一個對話框裡從列表進入詳細內容。
+
+<ComponentPreview name="dialog-back-button" />
+
 ## API
 
 只列元件自己的 props；其他 `<dialog>` 屬性都會直接傳給元素。
@@ -98,13 +104,37 @@ export function Example() {
 
 `DialogCloseReason` 為 `'escape' | 'backdrop' | 'close-button' | 'programmatic'`。對話框自己不會送出 `programmatic`：當你要把自己的關閉動作（例如表單送出成功後）也交給同一個 handler 處理時，才使用它。
 
+#### 設定面板樣式
+
+`<dialog>` 是透明、沒有 padding 的外殼；裡面的面板（`data-slot="dialog-panel"`）才負責畫出表面：底色、邊框、圓角、陰影，以及內容捲動所依據的高度。`panelClassName` 會套用在面板上；`className` 與其他所有 props 都傳給 `<dialog>`。
+
+想依對話框自己的狀態設定面板樣式，在 `className` 上取一個具名 group，再到 `panelClassName` 讀取：
+
+```tsx
+<Dialog
+  className="group/edit"
+  data-editing={editing || undefined}
+  panelClassName="max-sm:group-data-editing/edit:h-full"
+  open={open}
+  onOpenChange={setOpen}
+>
+  ...
+</Dialog>
+```
+
 ### DialogHeader
 
 <AutoTypeTable path="src/components/dialog/dialog.tsx" name="DialogHeaderProps" />
 
+`leading` 會顯示在標題列第一行、標題之前，並且在標題（heading）之外，所以不會算進對話框的無障礙名稱。它外面包了一層 `data-slot="dialog-header-leading"`。
+
 ### DialogBody 與 DialogFooter
 
 都是單純的 `div` 包裝。內容比標題與頁尾之間的空間高時，`DialogBody` 會自己捲動。`DialogFooter` 讓動作靠右排列：取消在前，主要動作在最後。
+
+- **Body 內距：** 沒有 `DialogFooter` 時，body 會替下緣加上 `pb-6`，避免最後一行與按鈕陰影被裁掉。想改的話用 `className` 覆寫。
+- **Body 文字：** `DialogBody` 預設是 `text-sm`。想要較大的文字，傳 `className="text-base"`；`className` 永遠優先於元件本身的樣式。
+- **頁尾對齊：** 預設靠右（`justify-end`），沒有對應的 prop：傳 `className="justify-start"` 或 `className="justify-between"` 即可改變。
 
 ## 狀態
 

@@ -468,3 +468,87 @@ describe('DialogHeader closeIcon fallback', () => {
     expect(close.querySelector('[data-icon="x"]')).not.toBeNull()
   })
 })
+
+describe('Dialog surface hooks', () => {
+  test('panelClassName goes to the panel, className stays on the <dialog>', () => {
+    render(
+      <Dialog open onOpenChange={() => {}} className="group/x" panelClassName="rounded-none">
+        <DialogHeader title="Edit" />
+      </Dialog>,
+    )
+    const dialog = screen.getByRole('dialog')
+    const panel = dialog.querySelector('[data-slot="dialog-panel"]')
+    expect(dialog).toHaveClass('group/x')
+    expect(dialog).not.toHaveClass('rounded-none')
+    expect(panel).toHaveClass('rounded-none')
+    expect(panel).not.toHaveClass('rounded-surface')
+  })
+
+  test('leading sits before the title and stays out of the accessible name', () => {
+    render(
+      <Dialog open onOpenChange={() => {}}>
+        <DialogHeader
+          title="Details"
+          leading={
+            <Button intent="ghost" size="sm">
+              Back
+            </Button>
+          }
+        />
+      </Dialog>,
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Details' })
+    const leading = dialog.querySelector('[data-slot="dialog-header-leading"]')
+    expect(leading).toContainElement(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('heading')).toHaveTextContent(/^Details$/)
+    expect(leading?.nextElementSibling).toContainElement(screen.getByRole('heading'))
+  })
+
+  test('no leading wrapper without leading', () => {
+    render(
+      <Dialog open onOpenChange={() => {}}>
+        <DialogHeader title="Details" />
+      </Dialog>,
+    )
+    expect(document.querySelector('[data-slot="dialog-header-leading"]')).toBeNull()
+  })
+
+  test('the body pads its bottom edge only when no footer follows', () => {
+    const { rerender } = render(
+      <Dialog open onOpenChange={() => {}}>
+        <DialogHeader title="Edit" />
+        <DialogBody>Content</DialogBody>
+      </Dialog>,
+    )
+    const body = () => screen.getByText('Content')
+    expect(body()).toHaveClass('pb-6')
+
+    rerender(
+      <Dialog open onOpenChange={() => {}}>
+        <DialogHeader title="Edit" />
+        <DialogBody>Content</DialogBody>
+        <DialogFooter>
+          <Button>Save</Button>
+        </DialogFooter>
+      </Dialog>,
+    )
+    expect(body()).not.toHaveClass('pb-6')
+    expect(body()).toHaveClass('py-1')
+  })
+
+  test('className overrides the footer-less bottom padding', () => {
+    render(
+      <Dialog open onOpenChange={() => {}}>
+        <DialogHeader title="Edit" />
+        <DialogBody className="pb-2">Content</DialogBody>
+      </Dialog>,
+    )
+    expect(screen.getByText('Content')).toHaveClass('pb-2')
+    expect(screen.getByText('Content')).not.toHaveClass('pb-6')
+  })
+
+  test('body and footer still render outside a dialog, with the old padding', () => {
+    render(<DialogBody>Loose</DialogBody>)
+    expect(screen.getByText('Loose')).not.toHaveClass('pb-6')
+  })
+})

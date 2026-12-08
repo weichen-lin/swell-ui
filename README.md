@@ -64,9 +64,9 @@ export function App() {
 ## Components
 
 Accordion, Alert, Badge, Button, Card, Checkbox, CheckboxGroup, Combobox, Dialog, Drawer,
-DropdownMenu, Input (plus SearchInput, PasswordInput and CopyInput), Meter, RadioGroup, Select,
-Sidebar, Slider, RangeSlider, Switch, Table, Tabs, TabNav, Textarea, ThemeSwitcher, Toast and
-Tooltip.
+DropdownMenu, Input (plus SearchInput, PasswordInput and CopyInput), Meter, NumberField,
+Pagination, RadioGroup, Select, Sidebar, Slider, RangeSlider, Switch, Table, Tabs, TabNav, Textarea,
+ThemeSwitcher, Toast, ToggleGroup and Tooltip.
 
 Live examples and the API of each one are in the
 [documentation](https://swell-ui.wei-chen.dev/). Guides cover

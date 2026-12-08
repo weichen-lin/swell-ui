@@ -1,0 +1,200 @@
+---
+title: 數字輸入框 NumberField
+description: 只接受數字的輸入框，支援 min、max、step，可選擇加上減少與增加按鈕。
+---
+
+<ComponentPreview name="number-field-demo" />
+
+<WhenToUse
+  use={[
+    '使用者要輸入的數字：分鐘、數量、頁碼、百分比。',
+    '範圍不大、按鈕或方向鍵有幫助的數值，用 `stepper`。',
+    '可以留空的值，因為空欄位就是 `null`。',
+  ]}
+  alternatives={[
+    {
+      name: 'Input',
+      href: '/components/input',
+      when: '看起來像數字、但其實是識別碼的內容，例如郵遞區號或電話。',
+    },
+    { name: 'Slider', href: '/components/slider', when: '在範圍內挑選數值，不需要精確數字。' },
+  ]}
+/>
+
+## 安裝
+
+```tsx
+import { NumberField } from '@weichenlin/swell-ui'
+```
+
+CSS 包含在 `styles.css` 裡，在 Tailwind 之後引入一次即可（見[安裝](/installation)）：
+
+```css
+@import 'tailwindcss';
+@import '@weichenlin/swell-ui/styles.css';
+```
+
+## 用法
+
+```tsx
+import { NumberField } from '@weichenlin/swell-ui'
+
+export function Example() {
+  return <NumberField label="Duration" defaultValue={15} min={0} max={120} />
+}
+```
+
+它是 `role="spinbutton"` 的 `<input type="text">`，不是 `type="number"`：沒有原生的上下箭頭，也不會被滑鼠滾輪改值。輸入過程中可以暫時出現 `-` 或 `1.` 這類不完整的文字。離開欄位或按 Enter 時，才會解析、對齊 `step`、限制在 `min` 與 `max` 之間，然後觸發 `onValueChange`。
+
+## 範例
+
+### 加減按鈕
+
+`stepper` 會加上減少與增加按鈕。Tab 會跳過它們，到達 `min` 與 `max` 時會停用。
+
+<ComponentPreview name="number-field-stepper" />
+
+### 小數步進
+
+`step` 帶小數時，欄位會接受小數點。輸入的值會對齊 step 的刻度（從 `min` 起算，沒有則從 0）。
+
+<ComponentPreview name="number-field-decimal" />
+
+### 受控
+
+`value` 與 `onValueChange` 使用 `number | null`；`null` 代表空欄位。
+
+<ComponentPreview name="number-field-controlled" />
+
+### 尺寸
+
+高度與 `Input` 一致。
+
+<ComponentPreview name="number-field-sizes" />
+
+### 錯誤、停用與唯讀
+
+<ComponentPreview name="number-field-states" />
+
+## API
+
+只列元件自己的 props；其他 `<input>` 屬性、`ref` 與 `data-*` 屬性都會傳給 `<input>` 元素，`type`、`size`、`onChange`、`role` 與 `inputMode` 除外。`className` 會套在最外層容器，`inputClassName` 套在 `<input>`。標籤、輔助文字、錯誤、`start`、`end` 與 `validating` 的用法與 [Input](/components/input) 相同。
+
+<AutoTypeTable
+  path="src/components/number-field/number-field.tsx"
+  name="NumberFieldProps"
+  keep={['className', 'disabled', 'readOnly', 'required', 'name', 'size']}
+/>
+
+`label` 與 `aria-label` 二擇一：給可見的 `label`，或只給 `aria-label`。
+
+### 表單值
+
+給了 `name` 時，元件會多渲染一個隱藏的 `<input>`，內容是已確認的數字（`null` 時為空字串）。可見的欄位沒有 `name`，所以輸入到一半的文字不會進到表單。`form.reset()` 不會重設非受控的欄位。
+
+## 狀態
+
+<StatesTable
+  rows={[
+    {
+      state: '數值',
+      attribute: 'aria-valuenow',
+      notes: '已確認的數字。欄位為空時不會設定。',
+    },
+    {
+      state: '範圍',
+      attribute: '`aria-valuemin` `aria-valuemax`',
+      notes: '只在給了 `min` 或 `max` 時設定。',
+    },
+    {
+      state: '聚焦',
+      attribute: ':focus',
+      notes: '邊框變成 `--color-input-focus`，外側有 3px 的光暈。',
+    },
+    {
+      state: '無效',
+      attribute: 'aria-invalid="true"',
+      notes: '`error` 為真值時設定。訊息會取代 `helperText`。',
+    },
+    {
+      state: '停用',
+      attribute: 'disabled',
+      notes: '原生 `disabled`；欄位變暗到 50%，加減按鈕不會渲染。',
+    },
+    {
+      state: '唯讀',
+      attribute: 'readonly',
+      notes: '仍可聚焦。按鍵與離開欄位都不會改值，加減按鈕停用。',
+    },
+    {
+      state: '到達邊界',
+      attribute: 'aria-disabled="true"',
+      notes: '在 `min` 時的減少按鈕，與在 `max` 時的增加按鈕。',
+    },
+    {
+      state: '根元素',
+      attribute: 'data-slot="number-field"',
+      notes:
+        '在 `<input>` 上；外層容器是 `data-slot="input-field"`，有邊框的控制區是 `data-slot="input-control"`。',
+    },
+  ]}
+/>
+
+## 鍵盤操作
+
+<KeyboardTable
+  rows={[
+    {
+      keys: 'ArrowUp',
+      action: '加一個 `step`。欄位為空時，跳到 `min`，沒有 `min` 則為一個 step。',
+    },
+    {
+      keys: 'ArrowDown',
+      action: '減一個 `step`。欄位為空時，跳到 `max`，沒有 `max` 則為負一個 step。',
+    },
+    { keys: 'PageUp', action: '加十個 step。' },
+    { keys: 'PageDown', action: '減十個 step。' },
+    { keys: 'Home', action: '跳到 `min`。只在有設定 `min` 時；否則是移動游標。' },
+    { keys: 'End', action: '跳到 `max`。只在有設定 `max` 時；否則是移動游標。' },
+    { keys: 'Enter', action: '確認輸入的文字。外層表單仍會送出。' },
+    { keys: ['Tab', 'Shift+Tab'], action: '確認輸入的文字並移動焦點。' },
+  ]}
+/>
+
+所有結果都會限制在 `min` 與 `max` 之間。加減按鈕不是 Tab 停靠點，請用方向鍵操作。
+
+## 無障礙
+
+- input 具備 `role="spinbutton"` 與 `aria-valuenow`、`aria-valuemin`、`aria-valuemax`，輔助技術會把它當成有範圍的數字來朗讀。
+- `label` 會渲染成真正的 `<label>` 並連結到 input；輔助與錯誤文字用 `aria-describedby` 連結，錯誤另外會設定 `aria-invalid`。
+- 加減按鈕的名稱是「Decrease」與「Increase」（可用 `decreaseLabel` 與 `increaseLabel` 換成中文），帶有 `tabIndex={-1}`，在上面按下指標也不會把焦點從 input 搶走。
+- 輸入時會擋下不屬於數字的字元，觸控螢幕會開啟數字鍵盤：`step` 為整數時 `inputMode` 是 `numeric`，否則是 `decimal`。
+- 滑鼠滾輪不會改變數值。
+
+## 主題
+
+使用與 [Input](/components/input) 相同的 token。把上方任一預覽切到 **Flat**，就能看到 `themes/flat.css` 的效果。
+
+<TokenList
+  tokens={[
+    { name: '--color-input-bg', description: '欄位底色。' },
+    { name: '--color-input-border', description: '靜止時的邊框。' },
+    { name: '--color-input-focus', description: '聚焦時的邊框。' },
+    { name: '--color-input-halo', description: '聚焦時 3px 的光暈。' },
+    { name: '--color-fg', description: '數值文字。' },
+    { name: '--color-fg-muted', description: '輔助文字與前後綴。' },
+    { name: '--color-danger', description: '錯誤的邊框與文字。' },
+    { name: '--radius-control', description: '圓角。' },
+    { name: '--spacing-control-sm', description: '`sm` 的高度；`-md`、`-lg` 同理。含邊框。' },
+  ]}
+/>
+
+## 相關元件
+
+<Related
+  items={[
+    { title: 'Input', href: '/components/input', description: 'NumberField 所依據的文字輸入框。' },
+    { title: 'Slider', href: '/components/slider', description: '在範圍內挑選數值。' },
+    { title: 'Button', href: '/components/button', description: '加減按鈕。' },
+  ]}
+/>

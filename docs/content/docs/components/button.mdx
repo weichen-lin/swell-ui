@@ -61,6 +61,15 @@ One `primary` per view; `secondary` for everything else. `link` is an action tha
 
 <ComponentPreview name="button-icons" />
 
+### Icon size
+
+Button sizes only the `svg`s without a `size-*` class: 16px at `sm` and `md`, 18px at `lg` (icon-only buttons too; the spinner is 16 / 18 / 20px). Give an icon its own `size-*` to keep it at an exact size, such as a 24px pixel-grid icon that must stay crisp. The icon-only button stays square and centers it.
+
+```tsx
+<Button icon={<PixelIcon className="size-6" />} aria-label="Settings" />
+<Button iconLeft={<PixelIcon className="size-6" />}>Settings</Button>
+```
+
 ### Icon only
 
 `aria-label` is required and shows as a tooltip; pass `tooltip={false}` to hide it.
@@ -202,6 +211,32 @@ With `icon`, these replace `children`, `iconLeft`, `iconRight` and `fullWidth`.
 ## Theming
 
 Switch a preview above to **Flat** to see `themes/flat.css`: it sets the shadow tokens to zero, `--lift` to `0px` and `--hover-strength` to `1`, and tightens `--radius-control`.
+
+### Hover and press tokens
+
+These tokens are public theme API: set them in `:root` to change every button at once, and they are not renamed without a release note. `themes/flat.css` is the reference override.
+
+| Token                 | What it does                                                                          | Default                                         | Flat              |
+| --------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------- |
+| `--hover-strength`    | Share of the hover fill change that filled intents apply, 0 to 1. Depth does the rest | `0.5`                                           | `1`               |
+| `--pressed-strength`  | How far the `primary` and `dark` pressed fills move from rest (`1` = 15%)             | `1`                                             | `1.5`             |
+| `--lift`              | How far filled intents rise on hover                                                  | `0.5px`                                         | `0px`             |
+| `--shadow-raised`     | Bevel at rest: two inset layers                                                       | highlight on top, a shade at the bottom on dark | transparent zeros |
+| `--shadow-pressed`    | Sunken bevel while pressed: two inset layers                                          | dark inset on top                               | transparent zeros |
+| `--shadow-lift`       | Outer drop at rest                                                                    | `0 1px 2px` faint                               | transparent zero  |
+| `--shadow-lift-hover` | Outer drop while hovered                                                              | `0 2px 4px` faint                               | transparent zero  |
+
+Each state's shadow is one list (two inset layers, then one outer layer) that transitions layer by layer. When you override a shadow, keep its layer count and its inset or outer kind, and use a transparent zero shadow (`inset 0 0 0 0 transparent`, `0 0 0 0 transparent`) rather than `none`, or the transition snaps instead of animating.
+
+```css
+:root {
+  --lift: 0px;
+  --hover-strength: 1;
+  --shadow-raised: inset 0 0 0 0 transparent, inset 0 0 0 0 transparent;
+  --shadow-lift: 0 0 0 0 transparent;
+  --shadow-lift-hover: 0 0 0 0 transparent;
+}
+```
 
 <TokenList
   tokens={[

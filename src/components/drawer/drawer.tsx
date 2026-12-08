@@ -7,7 +7,9 @@ import { useMergedRef } from '../input/field'
 import {
   type ModalCloseReason,
   ModalShell,
+  useAnnounceFooter,
   useAnnounceHeading,
+  useHasFooter,
   useModalContext,
 } from '../modal/modal-shell'
 
@@ -32,6 +34,13 @@ export type DrawerProps = Omit<ComponentProps<'dialog'>, 'open'> & {
    * @defaultValue 'md'
    */
   size?: DrawerSize
+  /**
+   * Classes for the inner panel (`data-slot="drawer-panel"`), which draws the surface: background,
+   * border, radius, shadow, and the height the body scrolls within. `className` stays on the
+   * outer `<dialog>`, which gets the rest of the props too. To style the panel from the dialog's
+   * own state, put a named group on `className` (`group/x`) and read it here (`group-data-x/x:`).
+   */
+  panelClassName?: string
 }
 
 function useDrawerContext(part: string) {
@@ -86,6 +95,7 @@ export function Drawer({
   side = 'right',
   size = 'md',
   className,
+  panelClassName,
   children,
   ref,
   ...props
@@ -133,6 +143,7 @@ export function Drawer({
           panelSideClasses[side],
           // Forced colors drops the shadow; the border then carries the edge
           'forced-colors:border-[CanvasText]',
+          panelClassName,
         )}
       >
         {children}
@@ -148,6 +159,11 @@ export type DrawerHeaderProps = Omit<ComponentProps<'div'>, 'title'> & {
   description?: ReactNode
   /** Icon of the close button, sized to the button's icon size. Defaults to an X. */
   closeIcon?: ReactNode
+  /**
+   * Content before the title on its first line, outside the heading, so it is not part of the
+   * drawer's name: typically a ghost `size="sm"` back button when the drawer steps into a detail view.
+   */
+  leading?: ReactNode
 }
 
 /** Title, optional description and the close button, pinned above the body. */
@@ -155,6 +171,7 @@ export function DrawerHeader({
   title,
   description,
   closeIcon,
+  leading,
   className,
   ...props
 }: DrawerHeaderProps) {
@@ -168,6 +185,15 @@ export function DrawerHeader({
       data-slot="drawer-header"
       className={cn('flex shrink-0 items-start gap-4 px-6 pt-6 pb-4', className)}
     >
+      {leading != null && leading !== false && (
+        // Same optical alignment as the close button, mirrored; -me-2 tightens the gap to the title
+        <div
+          data-slot="drawer-header-leading"
+          className="-ms-2 -me-2 -mt-1 flex shrink-0 items-center"
+        >
+          {leading}
+        </div>
+      )}
       <div className="min-w-0 flex-1">
         <h2 id={context.titleId} className="m-0 text-xl/tight font-medium wrap-anywhere text-fg">
           {title}
@@ -195,6 +221,7 @@ export function DrawerHeader({
 
 /** Fills the space between header and footer and scrolls on its own; they stay put. */
 export function DrawerBody({ className, ...props }: ComponentProps<'div'>) {
+  const hasFooter = useHasFooter()
   return (
     <div
       {...props}
@@ -203,6 +230,9 @@ export function DrawerBody({ className, ...props }: ComponentProps<'div'>) {
         // min-h-0 lets the flex column shrink it below its content; the 4px block padding keeps
         // field focus halos from being clipped by the scroll edge
         'min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-1 text-sm text-fg',
+        // With no footer the body ends the panel: pad its last line off the edge, and keep the
+        // shadows of buttons placed there clear of the scroll clip
+        !hasFooter && 'pb-6',
         className,
       )}
     />
@@ -211,6 +241,7 @@ export function DrawerBody({ className, ...props }: ComponentProps<'div'>) {
 
 /** Actions, right-aligned: Cancel first, the primary action last (rightmost). */
 export function DrawerFooter({ className, ...props }: ComponentProps<'div'>) {
+  useAnnounceFooter()
   return (
     <div
       {...props}

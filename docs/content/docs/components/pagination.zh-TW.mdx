@@ -1,0 +1,171 @@
+---
+title: 分頁 Pagination
+description: 在很長的列表中切換頁面，可用頁碼按鈕或頁碼輸入框。
+---
+
+<ComponentPreview name="pagination-demo" />
+
+<WhenToUse
+  use={[
+    '用在表格或列表，資料由伺服器分批回傳時。',
+    '用 `total` 顯示目前位置與總筆數。',
+    '空間狹窄或頁數上百時用 `compact`；想讓使用者直接輸入頁碼時加上 `showJump`。',
+  ]}
+  alternatives={[
+    {
+      name: 'Tabs',
+      href: '/components/tabs',
+      when: '只有幾個有名稱的區塊，而不是編號的頁面。',
+    },
+    {
+      name: 'Button',
+      href: '/components/button',
+      when: '只需要一個「載入更多」的動作，而不是分頁。',
+    },
+  ]}
+/>
+
+## 安裝
+
+```tsx
+import { Pagination } from '@weichenlin/swell-ui'
+```
+
+CSS 包含在 `styles.css` 裡，在 Tailwind 之後引入一次即可（見[安裝](/installation)）：
+
+```css
+@import 'tailwindcss';
+@import '@weichenlin/swell-ui/styles.css';
+```
+
+## 用法
+
+```tsx
+import { Pagination } from '@weichenlin/swell-ui'
+import { useState } from 'react'
+
+export function Example() {
+  const [page, setPage] = useState(1)
+  return <Pagination page={page} pages={20} onPageChange={setPage} total={398} />
+}
+```
+
+`page` 從 1 開始，採受控模式：在 `onPageChange` 裡更新它，而它只會收到 `1..pages` 範圍內的頁碼。超出範圍的 `page` 或 `pages` 在顯示時會被夾到範圍內。
+
+## 範例
+
+### 精簡模式
+
+上一頁、頁碼輸入框加上「共 N 頁」、下一頁。輸入框在按下 Enter 或失焦時跳頁，會夾到 `1..pages`，不是數字的文字則會還原。
+
+<ComponentPreview name="pagination-compact" />
+
+### 搭配頁碼輸入框
+
+在頁碼按鈕後面加上輸入框。頁碼按鈕的格數固定（第一頁、最後一頁、目前頁與兩側各一頁），換頁時寬度不會跳動。
+
+<ComponentPreview name="pagination-jump" />
+
+### 尺寸
+
+`sm` 與 `md` 的高度和 Button、Input 一致。
+
+<ComponentPreview name="pagination-sizes" />
+
+### 連結
+
+設定 `getPageHref` 後，每個控制項都是真正的 `<a href>`。一般點擊會透過 `onPageChange` 就地換頁；Cmd/Ctrl 點擊與滑鼠中鍵則照常開啟連結。
+
+<ComponentPreview name="pagination-links" />
+
+### 翻譯
+
+用 `labels` 與 `formatTotal` 取代所有英文字串。
+
+<ComponentPreview name="pagination-labels" />
+
+### 停用
+
+<ComponentPreview name="pagination-disabled" />
+
+## API
+
+另外接受 `<nav>` 屬性，會設在根元素上。
+
+<AutoTypeTable path="src/components/pagination/pagination.tsx" name="PaginationProps" />
+
+### labels
+
+<AutoTypeTable path="src/components/pagination/pagination.tsx" name="PaginationLabels" />
+
+## 狀態
+
+<StatesTable
+  rows={[
+    {
+      state: '目前頁',
+      attribute: 'aria-current="page"',
+      notes: '設在對應 `page` 的頁碼按鈕（或連結）上，使用 primary 樣式。',
+    },
+    {
+      state: '停用',
+      attribute: 'aria-disabled="true"',
+      notes:
+        '第一頁的上一頁、最後一頁的下一頁，以及設定 `disabled` 時的所有控制項。它們仍可聚焦；輸入框則是 `disabled`。',
+    },
+    {
+      state: '省略',
+      attribute: 'data-slot="pagination-ellipsis"',
+      notes: '略過頁碼處的 `aria-hidden` 省略號。',
+    },
+    {
+      state: '插槽',
+      attribute: 'data-slot',
+      notes:
+        '`pagination`（`<nav>`）、`pagination-total`、`pagination-controls`、`pagination-jump`、`pagination-ellipsis`。',
+    },
+  ]}
+/>
+
+## 鍵盤操作
+
+<KeyboardTable
+  rows={[
+    { keys: ['Tab', 'Shift+Tab'], action: '在按鈕（或連結）與輸入框之間移動。' },
+    { keys: ['Enter', 'Space'], action: '啟用聚焦的按鈕；Enter 會前往連結。' },
+    { keys: 'Enter', action: '在輸入框中：跳到輸入的頁碼。' },
+    { keys: 'Escape', action: '在輸入框中：捨棄輸入的文字，顯示目前頁碼。' },
+  ]}
+/>
+
+## 無障礙
+
+- 根元素是名為「Pagination」的 `<nav>`；可用 `aria-label` 或 `labels.nav` 修改。
+- 上一頁與下一頁是圖示按鈕，名稱為「Previous page」與「Next page」；頁碼按鈕名稱為「Page N」。可用 `labels` 全部替換。
+- 目前頁有 `aria-current="page"`。
+- 頁碼輸入框名稱為「Page」，使用 `inputMode="numeric"` 而非 `type="number"`，所以沒有上下箭頭，滑鼠滾輪也不會改變數值。
+- 離開輸入框同樣會跳頁，輸入的頁碼不會默默消失。
+- 停用的控制項使用 `aria-disabled`，所以走到第一頁或最後一頁時，鍵盤焦點不會消失。
+
+## 主題
+
+`flat.css` 只會改變 Button 與 Input 本來就會改的部分（深度與圓角）。
+
+<TokenList
+  tokens={[
+    { name: '--color-primary', description: '目前頁的底色。' },
+    { name: '--color-fg-muted', description: '總筆數、省略號與「共 N 頁」的文字。' },
+    { name: '--radius-control', description: '按鈕與輸入框的圓角。' },
+    { name: '--color-focus', description: '聚焦外框。' },
+  ]}
+/>
+
+## 相關元件
+
+<Related
+  items={[
+    { title: 'Button', href: '/components/button', description: 'Pagination 使用的按鈕。' },
+    { title: 'Input', href: '/components/input', description: '頁碼輸入框使用的欄位。' },
+    { title: 'Tabs', href: '/components/tabs', description: '在幾個有名稱的區塊之間切換。' },
+  ]}
+/>

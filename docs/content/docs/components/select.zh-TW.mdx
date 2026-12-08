@@ -216,6 +216,7 @@ export function Example() {
 - 「尚未選擇」的空選項是隱藏且停用的，不會出現在清單裡；`required` 的 select 在選好真正的選項前，驗證都不會通過。
 - 選項圖示、`start` 與箭頭都是 `aria-hidden`。圖示不加文字，所以無障礙名稱與 typeahead 只看 `label`。
 - `form.reset()` 會還原成初始選項，觸發區的圖示也會跟著還原。
+- 選項帶有明確的主題色（`bg-popover-bg text-fg`），所以原生選項彈出層會跟著深色模式（包含 Firefox），不需要額外加 class。
 - 樣式化的選單只套用在精細指標（fine pointer）；觸控裝置保留系統選單，文字放大到 16px，點擊範圍至少 44px。
 - 強制色彩模式下，停用的邊框用 `GrayText`，聚焦以外框繪製。
 - 選單以短暫的淡入呈現，開啟 `prefers-reduced-motion: reduce` 時不播放。

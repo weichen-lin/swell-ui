@@ -1,0 +1,217 @@
+---
+title: NumberField
+description: A numeric text field that accepts only numbers, with min, max, step and optional decrease and increase buttons.
+---
+
+<ComponentPreview name="number-field-demo" />
+
+<WhenToUse
+  use={[
+    'A number the user types: minutes, a quantity, a page number, a percentage.',
+    'A small range where the buttons or the arrow keys help, with `stepper`.',
+    'A value that may be empty, since an empty field is `null`.',
+  ]}
+  alternatives={[
+    {
+      name: 'Input',
+      href: '/components/input',
+      when: 'an identifier or a code that only looks numeric, such as a ZIP code or a phone number.',
+    },
+    {
+      name: 'Slider',
+      href: '/components/slider',
+      when: 'a value picked inside a range, where the exact number matters less.',
+    },
+  ]}
+/>
+
+## Installation
+
+```tsx
+import { NumberField } from '@weichenlin/swell-ui'
+```
+
+The CSS comes with `styles.css`, imported once after Tailwind (see [Installation](/installation)):
+
+```css
+@import 'tailwindcss';
+@import '@weichenlin/swell-ui/styles.css';
+```
+
+## Usage
+
+```tsx
+import { NumberField } from '@weichenlin/swell-ui'
+
+export function Example() {
+  return <NumberField label="Duration" defaultValue={15} min={0} max={120} />
+}
+```
+
+The field is an `<input type="text">` with `role="spinbutton"`, not `type="number"`: it has no native spinners and never changes on mouse wheel. You can type intermediate text such as `-` or `1.`. The value is parsed, snapped to `step` and clamped to `min` and `max` when you leave the field or press Enter, and only then does `onValueChange` fire.
+
+## Examples
+
+### Stepper buttons
+
+`stepper` adds decrease and increase buttons. They are skipped by Tab and disabled at `min` and `max`.
+
+<ComponentPreview name="number-field-stepper" />
+
+### Decimal step
+
+A step with decimals makes the field accept a decimal point. Typed values snap to the step grid, counted from `min` (or 0).
+
+<ComponentPreview name="number-field-decimal" />
+
+### Controlled
+
+`value` and `onValueChange` use `number | null`; `null` is an empty field.
+
+<ComponentPreview name="number-field-controlled" />
+
+### Sizes
+
+The heights match `Input`.
+
+<ComponentPreview name="number-field-sizes" />
+
+### Error, disabled and read-only
+
+<ComponentPreview name="number-field-states" />
+
+## API
+
+Own props only; every other `<input>` attribute, `ref` and `data-*` attribute passes through to the `<input>` element, except `type`, `size`, `onChange`, `role` and `inputMode`. `className` goes to the outer wrapper and `inputClassName` to the `<input>`. The label, helper text, error, `start`, `end` and `validating` props work as in [Input](/components/input).
+
+<AutoTypeTable
+  path="src/components/number-field/number-field.tsx"
+  name="NumberFieldProps"
+  keep={['className', 'disabled', 'readOnly', 'required', 'name', 'size']}
+/>
+
+`label` and `aria-label` are alternatives: pass a visible `label`, or only `aria-label`.
+
+### Form value
+
+With `name`, the component renders a hidden `<input>` that holds the committed number (an empty string for `null`). The visible field has no `name`, so a half-typed text never reaches the form. `form.reset()` does not reset an uncontrolled field.
+
+## States
+
+<StatesTable
+  rows={[
+    {
+      state: 'Value',
+      attribute: 'aria-valuenow',
+      notes: 'The committed number. Omitted while the field is empty.',
+    },
+    {
+      state: 'Range',
+      attribute: '`aria-valuemin` `aria-valuemax`',
+      notes: 'Set only when `min` or `max` is given.',
+    },
+    {
+      state: 'Focus',
+      attribute: ':focus',
+      notes: 'The border becomes `--color-input-focus`, with a 3px halo outside it.',
+    },
+    {
+      state: 'Invalid',
+      attribute: 'aria-invalid="true"',
+      notes: 'Set when `error` is truthy. The message replaces `helperText`.',
+    },
+    {
+      state: 'Disabled',
+      attribute: 'disabled',
+      notes: 'Native `disabled`; the field dims to 50% and the stepper buttons are removed.',
+    },
+    {
+      state: 'Read only',
+      attribute: 'readonly',
+      notes: 'Stays focusable. Keys and blur change nothing, and the stepper buttons are disabled.',
+    },
+    {
+      state: 'At a bound',
+      attribute: 'aria-disabled="true"',
+      notes: 'On the decrease button at `min` and the increase button at `max`.',
+    },
+    {
+      state: 'Root',
+      attribute: 'data-slot="number-field"',
+      notes:
+        'On the `<input>`; the wrapper is `data-slot="input-field"` and the bordered control `data-slot="input-control"`.',
+    },
+  ]}
+/>
+
+## Keyboard
+
+<KeyboardTable
+  rows={[
+    {
+      keys: 'ArrowUp',
+      action: 'Adds one `step`. On an empty field it goes to `min`, or to one step.',
+    },
+    {
+      keys: 'ArrowDown',
+      action: 'Subtracts one `step`. On an empty field it goes to `max`, or to minus one step.',
+    },
+    { keys: 'PageUp', action: 'Adds ten steps.' },
+    { keys: 'PageDown', action: 'Subtracts ten steps.' },
+    {
+      keys: 'Home',
+      action: 'Jumps to `min`. Only when `min` is set; otherwise it moves the caret.',
+    },
+    {
+      keys: 'End',
+      action: 'Jumps to `max`. Only when `max` is set; otherwise it moves the caret.',
+    },
+    { keys: 'Enter', action: 'Commits the typed text. A surrounding form still submits.' },
+    { keys: ['Tab', 'Shift+Tab'], action: 'Commits the typed text and moves focus.' },
+  ]}
+/>
+
+All results are clamped to `min` and `max`. The stepper buttons are not tab stops; use the arrow keys.
+
+## Accessibility
+
+- The input has `role="spinbutton"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, so assistive technology announces a number with its range.
+- `label` renders a real `<label>` linked to the input; helper and error text use `aria-describedby`, and the error sets `aria-invalid`.
+- The stepper buttons are named "Decrease" and "Increase" (change them with `decreaseLabel` and `increaseLabel`), have `tabIndex={-1}` and do not take focus from the input on pointer press.
+- Characters that are not part of a number are rejected as you type, and the numeric keypad opens on touch screens: `inputMode` is `numeric` for an integer `step` and `decimal` otherwise.
+- The mouse wheel never changes the value.
+
+## Theming
+
+It uses the [Input](/components/input) tokens. Switch a preview above to **Flat** to see `themes/flat.css`.
+
+<TokenList
+  tokens={[
+    { name: '--color-input-bg', description: 'Field fill.' },
+    { name: '--color-input-border', description: 'Resting border.' },
+    { name: '--color-input-focus', description: 'Border while focused.' },
+    { name: '--color-input-halo', description: '3px focus halo.' },
+    { name: '--color-fg', description: 'Value text.' },
+    { name: '--color-fg-muted', description: 'Helper text and adornments.' },
+    { name: '--color-danger', description: 'Error border and text.' },
+    { name: '--radius-control', description: 'Corner radius.' },
+    {
+      name: '--spacing-control-sm',
+      description: 'Height of `sm`; `-md` and `-lg` likewise. Border included.',
+    },
+  ]}
+/>
+
+## Related
+
+<Related
+  items={[
+    {
+      title: 'Input',
+      href: '/components/input',
+      description: 'The text field NumberField is built on.',
+    },
+    { title: 'Slider', href: '/components/slider', description: 'Pick a value inside a range.' },
+    { title: 'Button', href: '/components/button', description: 'The stepper buttons.' },
+  ]}
+/>

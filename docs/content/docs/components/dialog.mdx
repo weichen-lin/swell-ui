@@ -88,6 +88,12 @@ export function Example() {
 
 <ComponentPreview name="dialog-dismissible" />
 
+### Back button
+
+`leading` puts a ghost `size="sm"` back button before the title, for a list to detail flow inside one dialog.
+
+<ComponentPreview name="dialog-back-button" />
+
 ## API
 
 Own props only; every other `<dialog>` attribute passes through to the element.
@@ -98,13 +104,37 @@ Own props only; every other `<dialog>` attribute passes through to the element.
 
 `DialogCloseReason` is `'escape' | 'backdrop' | 'close-button' | 'programmatic'`. The dialog never sends `programmatic` itself: use it when you route your own closes, such as after a successful submit, through the same handler.
 
+#### Styling the panel
+
+The `<dialog>` is a transparent, padding-free shell; the panel inside it (`data-slot="dialog-panel"`) draws the surface: background, border, radius, shadow and the height the body scrolls within. `panelClassName` goes to the panel; `className` and every other prop go to the `<dialog>`.
+
+To style the panel from the dialog's own state, name a group on `className` and read it in `panelClassName`:
+
+```tsx
+<Dialog
+  className="group/edit"
+  data-editing={editing || undefined}
+  panelClassName="max-sm:group-data-editing/edit:h-full"
+  open={open}
+  onOpenChange={setOpen}
+>
+  ...
+</Dialog>
+```
+
 ### DialogHeader
 
 <AutoTypeTable path="src/components/dialog/dialog.tsx" name="DialogHeaderProps" />
 
+`leading` renders before the title on the header's first line, outside the heading, so it is not part of the dialog's accessible name. It is wrapped in `data-slot="dialog-header-leading"`.
+
 ### DialogBody and DialogFooter
 
 Plain `div` wrappers. `DialogBody` scrolls when the content is taller than the space between header and footer. `DialogFooter` right-aligns actions: Cancel first, the primary action last.
+
+- **Body padding:** without a `DialogFooter`, the body pads its bottom edge (`pb-6`) so the last line and button shadows are not clipped. Override it with `className`.
+- **Body text:** `DialogBody` defaults to `text-sm`. Pass `className="text-base"` for larger text; `className` always wins over the component's styles.
+- **Footer alignment:** right-aligned by default (`justify-end`). There is no prop: pass `className="justify-start"` or `className="justify-between"`.
 
 ## States
 

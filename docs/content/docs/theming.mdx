@@ -110,6 +110,79 @@ Shadows (`--shadow-input`, `-input-lift`, `-switch-thumb`, `-popover`, `-dialog`
 the input highlight are black or white at low opacity: they shade, so they have no palette color.
 `--container-page` is `max-w-page` (1200px).
 
+**Button and motion tokens**
+
+Stable public API: override them in `:root` to change every component that reads them. They are not renamed without a release note.
+
+| Token                                  | Used for                                                            | Default                          |
+| -------------------------------------- | ------------------------------------------------------------------- | -------------------------------- |
+| `--hover-strength`                     | Share (0 to 1) of the hover fill change that filled buttons apply   | `0.5`                            |
+| `--pressed-strength`                   | How far `primary` and `dark` pressed fills move from rest (1 = 15%) | `1`                              |
+| `--lift`                               | How far filled buttons rise on hover                                | `0.5px`                          |
+| `--shadow-raised`                      | Bevel of filled buttons at rest (two inset layers)                  | top highlight, dark bottom shade |
+| `--shadow-pressed`                     | Sunken bevel while pressed (two inset layers)                       | dark inset on top                |
+| `--shadow-lift`, `--shadow-lift-hover` | Outer drop of filled buttons at rest / hovered (one outer layer)    | `0 1px 2px` / `0 2px 4px`, faint |
+| `--shadow-popover`, `--shadow-dialog`  | Drop shadow of popovers / of Dialog and Drawer panels               | soft drop                        |
+| `--radius-control`                     | Buttons, fields, select, menu rows, choice cards                    | `0.5rem` (8px)                   |
+| `--radius-surface`                     | Cards, alerts, dialogs, toasts, popovers                            | `0.75rem` (12px)                 |
+| `--radius-item`                        | Badges, tooltips, sidebar and menu items, the segmented tabs track  | `0.375rem` (6px)                 |
+| `--radius-inset`                       | Checkboxes and small focus or hover shapes inside a row             | `0.25rem` (4px)                  |
+
+Button shadows are lists that transition layer by layer. Keep each one's layer count and inset or outer kind, and use transparent zero shadows (`inset 0 0 0 0 transparent`, `0 0 0 0 transparent`), not `none`. See [Button](/components/button) for what each does.
+
+## Your own theme
+
+A theme is a file of token overrides in an unlayered `:root {}` rule, imported after `styles.css`. Unlayered declarations beat the `@layer theme` variables Tailwind emits, whatever the import order, and every component reads the tokens at runtime, so one file changes them all. `themes/flat.css` is built this way.
+
+```css
+@import 'tailwindcss';
+@import '@weichenlin/swell-ui/styles.css';
+@import './hard-edged.css';
+```
+
+```css
+/* hard-edged.css */
+:root {
+  --radius-control: 0;
+  --radius-surface: 0;
+  --shadow-dialog: 3px 4px 0 var(--color-inverse);
+  --hover-strength: 0;
+}
+```
+
+Keep the layer count and kind of the Button shadows, as described above. In your own markup, Tailwind `shadow-*` utilities are compiled to literal values and do not follow runtime `--shadow-*` overrides; read the token with an arbitrary property instead:
+
+```tsx
+<div className="[box-shadow:var(--shadow-dialog)]" />
+```
+
+## Focus ring
+
+Controls you build yourself can use swell's keyboard focus outline: `focus-ring` draws 2px of `--color-focus` on `:focus-visible`, 2px outside the edge. `focus-ring-inset` draws it 2px inside, for controls flush against a container or each other, where an outer ring would be clipped or overlap.
+
+```tsx
+<a href="/docs" className="focus-ring rounded-control">Docs</a>
+<button className="focus-ring-inset">Row</button>
+```
+
+## Props and className
+
+Every component spreads its remaining props, including `data-*`, `aria-*`, event handlers and `ref`, onto its root element. That is a kept contract. `className` on that root always overrides the component's state styles.
+
+Exceptions, where the root is not the element you usually want:
+
+| Component                                                 | `className` goes to | Rest of the props and `ref` go to | Style the control with                               |
+| --------------------------------------------------------- | ------------------- | --------------------------------- | ---------------------------------------------------- |
+| Dialog, Drawer                                            | the `<dialog>`      | the `<dialog>`                    | `panelClassName` (the inner panel)                   |
+| Input, PasswordInput, CopyInput, SearchInput, NumberField | the outer wrapper   | the `<input>`                     | `inputClassName`                                     |
+| Textarea                                                  | the outer field     | the `<textarea>`                  | `textareaClassName`                                  |
+| Select                                                    | the outer wrapper   | the `<select>`                    | `selectClassName`                                    |
+| Combobox                                                  | the root            | the `<input>`                     | `inputClassName`, `contentClassName` (options panel) |
+| Checkbox, Switch, Radio                                   | the row (or card)   | the `<input>`                     | `inputClassName`                                     |
+| TabNav                                                    | the `<nav>`         | the `<nav>`                       | `listClassName` (the tab list)                       |
+
+Tooltip, Toaster and SidebarProvider render no element of their own to style: Tooltip wraps its trigger child (put props on the child), Toaster takes configuration only, and SidebarProvider is context only.
+
 ## Serif headings
 
 ```css

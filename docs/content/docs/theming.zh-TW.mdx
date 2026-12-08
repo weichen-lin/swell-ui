@@ -95,6 +95,79 @@ description: 透過設計 token，為 swell-ui 換品牌色、換配色、換字
 
 陰影（`--shadow-input`、`-input-lift`、`-switch-thumb`、`-popover`、`-dialog`、`-whisper`）與輸入框的高光，都是低不透明度的黑或白：它們只負責上陰影，所以沒有調色盤顏色。`--container-page` 就是 `max-w-page`（1200px）。
 
+**按鈕與動態 token**
+
+穩定的公開 API：在 `:root` 覆寫，所有讀取它們的元件都會跟著變。沒有版本說明不會改名。
+
+| Token                                  | 用途                                                        | 預設                            |
+| -------------------------------------- | ----------------------------------------------------------- | ------------------------------- |
+| `--hover-strength`                     | 有底色的按鈕套用多少比例（0 到 1）的滑鼠移入底色變化        | `0.5`                           |
+| `--pressed-strength`                   | `primary` 與 `dark` 按下時底色偏離靜止狀態的幅度（1 = 15%） | `1`                             |
+| `--lift`                               | 有底色的按鈕滑鼠移入時上浮的距離                            | `0.5px`                         |
+| `--shadow-raised`                      | 有底色的按鈕靜止時的斜面（兩層 inset）                      | 上緣高光，深色時下緣加暗邊      |
+| `--shadow-pressed`                     | 按下時的凹陷斜面（兩層 inset）                              | 上緣的深色 inset                |
+| `--shadow-lift`、`--shadow-lift-hover` | 有底色的按鈕靜止 / 滑鼠移入時的外層投影（一層外層）         | `0 1px 2px` / `0 2px 4px`，很淡 |
+| `--shadow-popover`、`--shadow-dialog`  | Popover / Dialog 與 Drawer 面板的投影                       | 柔和的投影                      |
+| `--radius-control`                     | 按鈕、輸入框、select、選單列、選項卡片                      | `0.5rem`（8px）                 |
+| `--radius-surface`                     | 卡片、alert、對話框、toast、popover                         | `0.75rem`（12px）               |
+| `--radius-item`                        | Badge、tooltip、側邊欄與選單項目、分段式 tabs 的軌道        | `0.375rem`（6px）               |
+| `--radius-inset`                       | Checkbox，以及列內較小的聚焦或 hover 形狀                   | `0.25rem`（4px）                |
+
+按鈕的陰影是逐層過渡的清單。請保持每一份的層數以及 inset / 外層的種類，並使用透明的零陰影（`inset 0 0 0 0 transparent`、`0 0 0 0 transparent`），不要用 `none`。各 token 的作用見 [Button](/components/button)。
+
+## 自訂主題
+
+主題就是一個放 token 覆寫的檔案：寫在不放進 layer 的 `:root {}` 規則裡，並在 `styles.css` 之後匯入。不在 layer 裡的宣告會贏過 Tailwind 為 `theme.css` 產生的 `@layer theme` 變數，與匯入順序無關；而所有元件都在 runtime 讀取 token，所以一個檔案就能同時改變全部元件。`themes/flat.css` 就是這樣做的。
+
+```css
+@import 'tailwindcss';
+@import '@weichenlin/swell-ui/styles.css';
+@import './hard-edged.css';
+```
+
+```css
+/* hard-edged.css */
+:root {
+  --radius-control: 0;
+  --radius-surface: 0;
+  --shadow-dialog: 3px 4px 0 var(--color-inverse);
+  --hover-strength: 0;
+}
+```
+
+按鈕的陰影請依上面所述，保持層數與種類不變。在你自己的標記裡，Tailwind 的 `shadow-*` utility 會被編譯成固定的值，不會跟著 runtime 的 `--shadow-*` 覆寫；請改用任意屬性讀取 token：
+
+```tsx
+<div className="[box-shadow:var(--shadow-dialog)]" />
+```
+
+## 聚焦外框
+
+你自己做的控制項可以直接使用 swell 的鍵盤聚焦外框：`focus-ring` 在 `:focus-visible` 時畫出 2px 的 `--color-focus` 外框，距離邊緣外側 2px。`focus-ring-inset` 則畫在邊緣內側 2px，適合緊貼容器或彼此相鄰的控制項，因為外側的外框會被裁掉或互相重疊。
+
+```tsx
+<a href="/docs" className="focus-ring rounded-control">Docs</a>
+<button className="focus-ring-inset">Row</button>
+```
+
+## Props 與 className
+
+每個元件都會把其餘的 props（包含 `data-*`、`aria-*`、事件處理函式與 `ref`）傳給它的根元素，這是會一直保持的約定。根元素上的 `className` 永遠優先於元件的狀態樣式。
+
+根元素不是你通常想改的那個元素的例外：
+
+| 元件                                                      | `className` 套用在 | 其餘 props 與 `ref` 傳給 | 設定控制項樣式用                                 |
+| --------------------------------------------------------- | ------------------ | ------------------------ | ------------------------------------------------ |
+| Dialog、Drawer                                            | `<dialog>`         | `<dialog>`               | `panelClassName`（內層面板）                     |
+| Input、PasswordInput、CopyInput、SearchInput、NumberField | 外層容器           | `<input>`                | `inputClassName`                                 |
+| Textarea                                                  | 外層欄位           | `<textarea>`             | `textareaClassName`                              |
+| Select                                                    | 外層容器           | `<select>`               | `selectClassName`                                |
+| Combobox                                                  | 根元素             | `<input>`                | `inputClassName`、`contentClassName`（選項面板） |
+| Checkbox、Switch、Radio                                   | 該列（或卡片）     | `<input>`                | `inputClassName`                                 |
+| TabNav                                                    | `<nav>`            | `<nav>`                  | `listClassName`（分頁列表）                      |
+
+Tooltip、Toaster 和 SidebarProvider 沒有自己的元素可設定樣式：Tooltip 包住觸發它的子元素（props 請放在子元素上），Toaster 只接受設定，SidebarProvider 只提供 context。
+
 ## 襯線標題
 
 ```css

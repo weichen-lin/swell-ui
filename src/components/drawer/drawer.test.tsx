@@ -284,3 +284,49 @@ describe('close icon fallback', () => {
     }
   })
 })
+
+describe('Drawer surface hooks', () => {
+  it('puts panelClassName on the panel and className on the <dialog>', async () => {
+    await openDrawer({ className: 'group/x', panelClassName: 'bg-bg' })
+    const panel = drawer().querySelector('[data-slot="drawer-panel"]')
+    expect(drawer()).toHaveClass('group/x')
+    expect(panel).toHaveClass('bg-bg')
+    expect(panel).not.toHaveClass('bg-popover-bg')
+  })
+
+  it('renders leading before the title, outside the name', async () => {
+    await openDrawer({
+      children: (
+        <DrawerHeader
+          title="Item"
+          leading={
+            <Button intent="ghost" size="sm">
+              Back
+            </Button>
+          }
+        />
+      ),
+    })
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('Item')
+    expect(drawer().querySelector('[data-slot="drawer-header-leading"]')).toContainElement(
+      screen.getByRole('button', { name: 'Back' }),
+    )
+  })
+
+  it('pads the body bottom only without a footer', async () => {
+    await openDrawer({
+      children: (
+        <>
+          <DrawerHeader title="Filters" />
+          <DrawerBody>Alone</DrawerBody>
+        </>
+      ),
+    })
+    expect(screen.getByText('Alone')).toHaveClass('pb-6')
+  })
+
+  it('keeps the old body padding with a footer', async () => {
+    await openDrawer()
+    expect(screen.getByText('Body text').parentElement).not.toHaveClass('pb-6')
+  })
+})
